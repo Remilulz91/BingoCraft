@@ -44,7 +44,8 @@ Install on **both** the client and the server.
 
 ## Download
 
-Grab the jar from the [Releases](https://github.com/Remilulz91/BingoCraft/releases) page.
+- **CurseForge**: [BingoCraft: Race & Endless](https://www.curseforge.com/minecraft/mc-mods/bingocraft-race-endless)
+- **GitHub**: [Releases](https://github.com/Remilulz91/BingoCraft/releases)
 
 ## Commands
 
