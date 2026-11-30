@@ -2,6 +2,30 @@
 
 All notable changes to BingoCraft will be documented in this file.
 
+## [0.6.0] — 2026-11-30 — First public release
+
+Item bingo for Minecraft 1.21.1 (Fabric), with two game modes picked by an OP with `/bingo mode`.
+
+### Race
+- Teams picked from a wool menu (`/bingo team`, 8 colours) or spectate; teams locked during the race.
+- Same pure-random 5x5 card for every team: first full row, column or diagonal wins.
+- 10-second countdown, then every racer is cleared and dropped from the top of the world at
+  their team's random dry-land spot, with 1 minute of fall protection, regeneration and saturation.
+- Rival teams see that a team scored, not which item. Race scoreboard on the right of the screen.
+- Win title and harmless fireworks; 30 s later everybody is back at spawn in creative, teams
+  dissolved and bingo switched off.
+
+### Endless
+- Every player always has their own 5x5 card. Complete it for a random reward (data-driven loot
+  table) and a fresh card, forever. Works on any server, modded or not.
+
+### Everywhere
+- `/bingo card` opens the card as a read-only double chest that updates live, with the mod each
+  item comes from.
+- Goals drawn from every item of the game, modded ones included, minus `#bingocraft:excluded`
+  (items a survival player cannot get).
+- English and French. Config screen with Mod Menu + Cloth Config (optional).
+
 ## [0.6.0-alpha.1] — 2026-11-19
 
 ### Added
