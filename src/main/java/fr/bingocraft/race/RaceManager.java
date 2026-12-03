@@ -207,6 +207,7 @@ public final class RaceManager {
         BingoCard card = CardGenerator.generate(CardGenerator.SIZE, server, RANDOM, Set.of());
         if (card == null) return Text.translatable("bingocraft.card.pool_too_small", CardGenerator.SIZE * CardGenerator.SIZE);
 
+        dayAndClearWeather(server);
         Race race = new Race(card);
         for (ServerPlayerEntity p : racers) race.addMember(p.getUuid(), Teams.of(p).id());
         state.setRace(race);
@@ -231,9 +232,9 @@ public final class RaceManager {
     }
 
     /**
-     * After a race: everybody online back to the world spawn in creative mode, all bingo teams
-     * dissolved, spectator choices forgotten and bingo switched off: everything starts from
-     * scratch, an OP picks a mode again.
+     * After a race: everybody online back to the world spawn in creative mode with their effects
+     * cleared, all bingo teams dissolved, spectator choices forgotten, day and clear weather, and
+     * bingo switched off: everything starts from scratch, an OP picks a mode again.
      */
     private static void reset(MinecraftServer server, BingoState state) {
         state.setRace(null);
@@ -246,6 +247,8 @@ public final class RaceManager {
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             if (p.currentScreenHandler instanceof CardScreenHandler) p.closeHandledScreen();
             p.changeGameMode(GameMode.CREATIVE);
+            p.clearStatusEffects(); // regeneration / saturation of the drop, and anything else
+            p.setHealth(p.getMaxHealth());
             p.teleport(world, spawn.getX() + 0.5, y, spawn.getZ() + 0.5, p.getYaw(), p.getPitch());
             p.fallDistance = 0.0f;
         }
@@ -253,6 +256,7 @@ public final class RaceManager {
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             if (p.currentScreenHandler instanceof TeamScreenHandler) p.closeHandledScreen();
         }
+        dayAndClearWeather(server);
         server.getPlayerManager().broadcast(Text.translatable("bingocraft.race.reset").formatted(Formatting.AQUA), false);
     }
 
@@ -339,6 +343,13 @@ public final class RaceManager {
     }
 
     // === Helpers ===
+
+    /** Same as /time set day and /weather clear: every race starts and ends in daylight. */
+    private static void dayAndClearWeather(MinecraftServer server) {
+        for (ServerWorld world : server.getWorlds()) world.setTimeOfDay(1000);
+        ServerWorld overworld = server.getOverworld();
+        overworld.setWeather(ServerWorld.CLEAR_WEATHER_DURATION_PROVIDER.get(overworld.getRandom()), 0, false, false);
+    }
 
     /** "Red" in red, for a team id. */
     public static Text teamName(String team) {

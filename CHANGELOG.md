@@ -2,6 +2,18 @@
 
 All notable changes to BingoCraft will be documented in this file.
 
+## [0.6.1] — 2026-12-03
+
+### Fixed
+- Smithing templates, music discs and banner patterns now say which one the card asks for:
+  "Smithing Template (Vex Armor Trim)", "Music Disc (C418 - cat)", "Banner Pattern (Flower Charge)".
+  Only that exact item ticks the square (it always was the case; the card just didn't say it).
+- `/bingo stop` and the return to spawn after a win now clear every player's effects
+  (regeneration, saturation…) and restore their health.
+
+### Changed
+- `/bingo start`, `/bingo stop` and the return to spawn set the time to day and clear the weather.
+
 ## [0.6.0] — 2026-11-30 — First public release
 
 Item bingo for Minecraft 1.21.1 (Fabric), with two game modes picked by an OP with `/bingo mode`.

@@ -6,6 +6,7 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.registry.Registries;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -54,12 +55,43 @@ public final class BingoCard {
         return items[index];
     }
 
-    /** Display name of a goal; the raw id, struck through, if its mod is gone. */
+    /**
+     * Display name of a goal; the raw id, struck through, if its mod is gone.
+     * Items that share one name in the game get their variant added, so the card says which one
+     * counts: "Smithing Template (Vex Armor Trim)", "Music Disc (C418 - cat)",
+     * "Banner Pattern (Flower Charge)". Only that exact item ticks the square.
+     */
     public Text goalName(int index) {
         Item item = items[index];
-        return item != null
-                ? Text.translatable(item.getTranslationKey())
-                : Text.literal(goals[index].toString()).formatted(Formatting.STRIKETHROUGH);
+        if (item == null) {
+            return Text.literal(goals[index].toString()).formatted(Formatting.STRIKETHROUGH);
+        }
+        MutableText name = Text.translatable(item.getTranslationKey());
+        String variant = variantKey(goals[index], item);
+        if (variant != null) {
+            String fallback = goals[index].getPath().replace('_', ' ');
+            name.append(Text.literal(" (")).append(Text.translatableWithFallback(variant, fallback)).append(Text.literal(")"));
+        }
+        return name;
+    }
+
+    /** Translation key of the variant shown after the name, or null for an item with a name of its own. */
+    private static String variantKey(Identifier id, Item item) {
+        String ns = id.getNamespace();
+        String path = id.getPath();
+        if (path.endsWith("_armor_trim_smithing_template")) {
+            return "trim_pattern." + ns + "." + path.substring(0, path.length() - "_armor_trim_smithing_template".length());
+        }
+        if (path.endsWith("_smithing_template")) {
+            return "upgrade." + ns + "." + path.substring(0, path.length() - "_smithing_template".length());
+        }
+        if (path.startsWith("music_disc_")) {
+            return "jukebox_song." + ns + "." + path.substring("music_disc_".length());
+        }
+        if (path.endsWith("_banner_pattern")) {
+            return item.getTranslationKey() + ".desc";
+        }
+        return null;
     }
 
     public boolean isDone(int index) {
